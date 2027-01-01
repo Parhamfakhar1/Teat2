@@ -1,0 +1,2941 @@
+openapi: 3.0.3
+info:
+  title: Dating App
+  version: 1.0.0
+paths:
+  /api/chat-requests/{id}/accept/:
+    post:
+      operationId: chat_requests_accept_create
+      description: Accept a pending chat request and create a conversation.
+      summary: Accept Chat Request
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Matching
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcceptChatResponse'
+          description: ''
+        '400':
+          description: Request not found or already processed
+        '401':
+          description: Authentication required
+        '403':
+          description: Not your request to accept
+  /api/chat-requests/{id}/reject/:
+    post:
+      operationId: chat_requests_reject_create
+      description: Reject a pending chat request.
+      summary: Reject Chat Request
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Matching
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RejectChatResponse'
+          description: ''
+        '400':
+          description: Request not found or already processed
+        '401':
+          description: Authentication required
+        '403':
+          description: Not your request to reject
+  /api/chat-requests/recieved/:
+    get:
+      operationId: chat_requests_recieved_retrieve
+      description: Get list of pending chat requests received by the current user.
+      summary: Received Chat Requests
+      tags:
+      - Matching
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceivedChatRequestsResponse'
+          description: ''
+        '401':
+          description: Authentication required
+  /api/chat/conversations/:
+    get:
+      operationId: chat_conversations_retrieve
+      description: Get list of all conversations for the current user.
+      summary: My Conversations
+      tags:
+      - Chat
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationListResponse'
+          description: ''
+        '401':
+          description: Authentication required
+  /api/chat/conversations/{conversation_id}/:
+    delete:
+      operationId: chat_conversations_destroy
+      summary: Delete a conversation from my history
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Chat
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteConversationResponse'
+          description: ''
+        '403':
+          description: Conversation membership required.
+        '404':
+          description: Conversation not found.
+  /api/chat/conversations/{conversation_id}/messages/:
+    get:
+      operationId: chat_conversations_messages_retrieve
+      description: Get messages for a conversation (paginated).
+      summary: Get Messages
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: Number of messages per page
+      tags:
+      - Chat
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePaginationResponse'
+          description: ''
+        '403':
+          description: Not a member of this conversation
+        '404':
+          description: Conversation not found
+  /api/chat/conversations/{conversation_id}/messages/{message_id}/:
+    delete:
+      operationId: chat_conversations_messages_destroy
+      summary: Delete a message from my history
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Chat
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteMessageResponse'
+          description: ''
+        '403':
+          description: Conversation membership required.
+        '404':
+          description: Message or conversation not found.
+  /api/chat/conversations/{conversation_id}/messages/{message_id}/edit/:
+    patch:
+      operationId: chat_conversations_messages_edit_partial_update
+      description: Replace the text of a text message or the caption of an attachment
+        message. Only its sender may edit it.
+      summary: Edit a message
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEditMessage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEditMessage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEditMessage'
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '400':
+          description: Validation error.
+        '403':
+          description: The message cannot be edited by this user.
+        '404':
+          description: Conversation or message not found.
+  /api/chat/conversations/{conversation_id}/messages/{message_id}/pin/:
+    post:
+      operationId: chat_conversations_messages_pin_create
+      summary: Pin or unpin a message
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Chat
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '403':
+          description: Not allowed to access this conversation.
+        '404':
+          description: Conversation or message not found.
+    delete:
+      operationId: chat_conversations_messages_pin_destroy
+      summary: Pin or unpin a message
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Chat
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '403':
+          description: Not allowed to access this conversation.
+        '404':
+          description: Conversation or message not found.
+  /api/chat/conversations/{conversation_id}/poll/:
+    get:
+      operationId: chat_conversations_poll_retrieve
+      description: Poll for new messages after a timestamp.
+      summary: Poll Messages
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: string
+        description: ISO datetime string (e.g., 2026-05-09T10:00:00).
+        required: true
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Chat
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PollingResponse'
+          description: ''
+        '400':
+          description: Missing or invalid 'after' parameter
+        '403':
+          description: Not a member
+        '404':
+          description: Conversation not found
+  /api/chat/conversations/{conversation_id}/send/:
+    post:
+      operationId: chat_conversations_send_create
+      description: Send a text, image, file, or voice message in a conversation. Attachments
+        use multipart form data.
+      summary: Send Message
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendMessage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendMessage'
+      security:
+      - JWTAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendMessageResponse'
+          description: ''
+        '400':
+          description: Validation error
+        '403':
+          description: Not a member of this conversation
+        '404':
+          description: Conversation not found
+  /api/chat/messages/{message_id}/media/:
+    get:
+      operationId: chat_messages_media_retrieve
+      description: Download private chat media with the short-lived signed token returned
+        in attachment_url. The link expires after five minutes.
+      summary: Download a conversation attachment
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: token
+        schema:
+          type: string
+        description: Short-lived signed media token.
+        required: true
+      tags:
+      - Chat
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: Private attachment stream.
+        '403':
+          description: Invalid or expired media token.
+        '404':
+          description: Attachment not found.
+  /api/discover/profile/:
+    get:
+      operationId: discover_profile_retrieve
+      description: Return eligible profiles for the authenticated user. Results can
+        be filtered by gender, age range, province, city, or a location name matching
+        either a city or province. When both city_id and province_id are supplied,
+        the city must belong to that province.
+      summary: Discover profiles
+      parameters:
+      - in: query
+        name: city_id
+        schema:
+          type: integer
+        description: Filter by city ID.
+      - in: query
+        name: gender
+        schema:
+          type: string
+          enum:
+          - female
+          - male
+          - other
+        description: Filter by profile gender.
+      - in: query
+        name: location
+        schema:
+          type: string
+        description: Case-insensitive match against city or province name.
+      - in: query
+        name: max_age
+        schema:
+          type: integer
+        description: Maximum age, inclusive.
+      - in: query
+        name: min_age
+        schema:
+          type: integer
+        description: Minimum age, inclusive.
+      - in: query
+        name: page
+        schema:
+          type: integer
+          default: 1
+        description: Page number (20 profiles per page).
+      - in: query
+        name: province_id
+        schema:
+          type: integer
+        description: Filter by province ID.
+      tags:
+      - Matching
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoverProfilesResponse'
+          description: ''
+        '400':
+          description: Invalid filter values.
+        '401':
+          description: Authentication required.
+        '429':
+          description: Too many Discover requests.
+  /api/discover/suggestions/save/:
+    post:
+      operationId: discover_suggestions_save_create
+      description: Record profiles displayed in a Discover page for the authenticated
+        user. Send the profile IDs returned in that page; saving a profile again updates
+        its last shown time, position, and display count.
+      summary: Save Discover suggestions
+      tags:
+      - Matching
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveSuggestions'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SaveSuggestions'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SaveSuggestions'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaveSuggestionsResponse'
+          description: ''
+        '400':
+          description: Invalid, inactive, or self profile ID.
+        '401':
+          description: Authentication required.
+        '429':
+          description: Too many requests.
+  /api/notifications/:
+    get:
+      operationId: notifications_retrieve
+      summary: List notifications
+      parameters:
+      - in: query
+        name: is_read
+        schema:
+          type: boolean
+        description: Filter by read state.
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number; 20 notifications per page.
+      tags:
+      - Notifications
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationListResponse'
+          description: ''
+        '400':
+          description: Invalid query parameters.
+        '401':
+          description: Authentication required.
+  /api/notifications/{notification_id}/read/:
+    post:
+      operationId: notifications_read_create
+      summary: Mark one notification as read
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Notifications
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationActionResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+        '404':
+          description: Notification not found.
+  /api/notifications/read-all/:
+    post:
+      operationId: notifications_read_all_create
+      summary: Mark all notifications as read
+      tags:
+      - Notifications
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationReadAllResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+  /api/notifications/unread/read/:
+    post:
+      operationId: notifications_unread_read_create
+      description: Return all unread notifications for the authenticated user and
+        mark them as read. The returned notifications have is_read set to true.
+      summary: Read unread notifications
+      tags:
+      - Notifications
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadUnreadNotificationsResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+  /api/references/cities/:
+    get:
+      operationId: references_cities_list
+      summary: List cities
+      parameters:
+      - in: query
+        name: province_id
+        schema:
+          type: integer
+        description: Limit cities to one province.
+      tags:
+      - References
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CityReference'
+          description: ''
+  /api/references/interests/:
+    get:
+      operationId: references_interests_list
+      summary: List interests
+      tags:
+      - References
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InterestReference'
+          description: ''
+  /api/references/provinces/:
+    get:
+      operationId: references_provinces_list
+      summary: List provinces
+      tags:
+      - References
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProvinceReference'
+          description: ''
+  /api/reports/:
+    post:
+      operationId: reports_create
+      summary: Report a user
+      tags:
+      - Safety
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReport'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateReport'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateReport'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCreatedResponse'
+          description: ''
+        '400':
+          description: Invalid report data.
+        '401':
+          description: Authentication required.
+  /api/safety/blocks/:
+    get:
+      operationId: safety_blocks_list
+      summary: List blocked users
+      tags:
+      - Safety
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BlockedUser'
+          description: ''
+        '401':
+          description: Authentication required.
+    post:
+      operationId: safety_blocks_create
+      summary: List blocked users
+      tags:
+      - Safety
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BlockCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BlockCreate'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BlockedUser'
+          description: ''
+        '401':
+          description: Authentication required.
+  /api/safety/blocks/{user_id}/:
+    delete:
+      operationId: safety_blocks_destroy
+      summary: Unblock a user
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Safety
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          description: Block removed.
+        '404':
+          description: User was not blocked by you.
+  /api/swipe/:
+    post:
+      operationId: swipe_create
+      description: Swipe on a user profile (request chat or reject).
+      summary: Create Swipe
+      tags:
+      - Matching
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwipeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SwipeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SwipeRequest'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwipeResponse'
+          description: ''
+        '400':
+          description: Validation error
+        '401':
+          description: Authentication required
+  /api/users/admin/users/{user_id}/identity-video/:
+    get:
+      operationId: users_admin_users_identity_video_retrieve
+      summary: View a user's identity video (admin only)
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          description: Private video stream.
+        '403':
+          description: Admin access required.
+        '404':
+          description: Video not found.
+  /api/users/admin/users/{user_id}/verification/:
+    get:
+      operationId: users_admin_users_verification_retrieve
+      summary: Get a user's identity verification status (admin only)
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityVerificationRead'
+          description: ''
+        '403':
+          description: Admin access required.
+    patch:
+      operationId: users_admin_users_verification_partial_update
+      summary: Set identity verification status (admin only)
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIdentityVerificationStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedIdentityVerificationStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedIdentityVerificationStatus'
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityVerificationRead'
+          description: ''
+        '400':
+          description: Invalid status.
+        '403':
+          description: Admin access required.
+  /api/users/auth/change-email/confirm/:
+    post:
+      operationId: users_auth_change_email_confirm_create
+      summary: Confirm email change
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeEmailConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangeEmailConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangeEmailConfirm'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          description: Email changed.
+        '400':
+          description: Invalid or expired token.
+        '409':
+          description: Email already registered.
+  /api/users/auth/change-email/request/:
+    post:
+      operationId: users_auth_change_email_request_create
+      summary: Request email change verification
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeEmailRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangeEmailRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangeEmailRequest'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          description: Verification instructions sent.
+        '400':
+          description: Invalid email.
+        '409':
+          description: Email already registered.
+  /api/users/auth/change-password/:
+    post:
+      operationId: users_auth_change_password_create
+      description: Verify the current password, update it, and revoke all sessions.
+        Existing access tokens are rejected immediately.
+      summary: Change password
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangePasswordResponse'
+          description: ''
+        '400':
+          description: The current password is incorrect or the new password is invalid
+        '401':
+          description: Authentication required
+  /api/users/auth/change-phone/confirm/:
+    post:
+      operationId: users_auth_change_phone_confirm_create
+      summary: Confirm phone change
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePhoneConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePhoneConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePhoneConfirm'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          description: Phone number changed and verified.
+        '400':
+          description: Invalid or expired code.
+        '409':
+          description: Phone number already registered.
+        '503':
+          description: SMS delivery unavailable.
+  /api/users/auth/change-phone/request/:
+    post:
+      operationId: users_auth_change_phone_request_create
+      summary: Request phone change verification
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePhoneRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePhoneRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePhoneRequest'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          description: Verification instructions sent.
+        '400':
+          description: Invalid phone number.
+        '409':
+          description: Phone number already registered.
+  /api/users/auth/login/email/:
+    post:
+      operationId: users_auth_login_email_create
+      summary: Login with email and password
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailPassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailPassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailPassword'
+        required: true
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          description: ''
+        '400':
+          description: Invalid login data
+        '401':
+          description: Invalid credentials
+        '403':
+          description: Inactive account
+  /api/users/auth/login/phone/request-code/:
+    post:
+      operationId: users_auth_login_phone_request_code_create
+      summary: Request a phone login code
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Phone'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Phone'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Phone'
+        required: true
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '200':
+          description: Request accepted
+        '400':
+          description: Invalid phone
+  /api/users/auth/login/phone/verify-code/:
+    post:
+      operationId: users_auth_login_phone_verify_code_create
+      summary: Verify phone login code
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PhoneCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhoneCode'
+        required: true
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          description: ''
+        '400':
+          description: Invalid or expired code
+  /api/users/auth/logout/:
+    post:
+      operationId: users_auth_logout_create
+      description: Blacklist the authenticated device refresh token and revoke its
+        access token immediately.
+      summary: Logout from this device
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+          description: ''
+        '400':
+          description: The refresh token is invalid, expired, or already revoked
+        '401':
+          description: Authentication required
+        '403':
+          description: The refresh token belongs to another account
+  /api/users/auth/logout/all/:
+    post:
+      operationId: users_auth_logout_all_create
+      description: Blacklist all refresh tokens and revoke all device access tokens
+        immediately.
+      summary: Logout from all devices
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+          description: ''
+        '401':
+          description: Authentication required
+  /api/users/auth/password-reset/confirm/:
+    post:
+      operationId: users_auth_password_reset_confirm_create
+      summary: Confirm a password reset
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+        required: true
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '200':
+          description: Password reset successfully; all sessions are revoked.
+        '400':
+          description: Invalid or expired token, or invalid new password.
+  /api/users/auth/password-reset/request/:
+    post:
+      operationId: users_auth_password_reset_request_create
+      summary: Request a password reset
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+        required: true
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '200':
+          description: If the email belongs to an account, reset instructions are
+            sent.
+        '400':
+          description: Invalid email address.
+  /api/users/auth/register/email/:
+    post:
+      operationId: users_auth_register_email_create
+      summary: Register with email and password
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRegistration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailRegistration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailRegistration'
+        required: true
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          description: ''
+        '400':
+          description: Invalid registration data
+        '409':
+          description: Email already registered
+  /api/users/auth/register/phone/request-code/:
+    post:
+      operationId: users_auth_register_phone_request_code_create
+      summary: Request a phone registration code
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Phone'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Phone'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Phone'
+        required: true
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '200':
+          description: Request accepted
+        '400':
+          description: Invalid phone
+  /api/users/auth/register/phone/verify-code/:
+    post:
+      operationId: users_auth_register_phone_verify_code_create
+      summary: Verify phone registration code
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PhoneCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhoneCode'
+        required: true
+      security:
+      - JWTAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          description: ''
+        '400':
+          description: Invalid or expired code
+  /api/users/auth/sessions/:
+    get:
+      operationId: users_auth_sessions_retrieve
+      summary: List active device sessions
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSessionsResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+  /api/users/auth/sessions/{session_id}/:
+    delete:
+      operationId: users_auth_sessions_destroy
+      summary: Revoke one device session
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionActionResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+        '404':
+          description: Session not found.
+  /api/users/auth/token/refresh/:
+    post:
+      operationId: users_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserTokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserTokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserTokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserTokenRefresh'
+          description: ''
+  /api/users/auth/token/verify/:
+    post:
+      operationId: users_auth_token_verify_create
+      description: |-
+        Takes a token and indicates if it is valid.  This view provides no
+        information about a token's fitness for a particular use.
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserTokenVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserTokenVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserTokenVerify'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserTokenVerify'
+          description: ''
+  /api/users/delete/:
+    delete:
+      operationId: users_delete_destroy
+      description: Deactivate the current account and revoke all refresh tokens. Existing
+        access tokens are rejected immediately.
+      summary: Delete Account
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          description: Account deactivated and refresh tokens revoked
+        '401':
+          description: Authentication required
+  /api/users/photos/:
+    get:
+      operationId: users_photos_list
+      summary: List or upload profile photos
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProfilePhoto'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhotoActionResponse'
+          description: ''
+        '400':
+          description: Invalid image.
+        '401':
+          description: Authentication required.
+    post:
+      operationId: users_photos_create
+      summary: List or upload profile photos
+      tags:
+      - Users
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfilePhotoUpload'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProfilePhoto'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhotoActionResponse'
+          description: ''
+        '400':
+          description: Invalid image.
+        '401':
+          description: Authentication required.
+  /api/users/photos/{photo_id}/:
+    delete:
+      operationId: users_photos_destroy
+      summary: Delete a profile photo
+      parameters:
+      - in: path
+        name: photo_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhotoActionResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+        '404':
+          description: Photo not found.
+  /api/users/photos/{photo_id}/set-primary/:
+    post:
+      operationId: users_photos_set_primary_create
+      summary: Set a primary profile photo
+      parameters:
+      - in: path
+        name: photo_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhotoActionResponse'
+          description: ''
+        '401':
+          description: Authentication required.
+        '404':
+          description: Photo not found.
+  /api/users/presence/heartbeat/:
+    post:
+      operationId: users_presence_heartbeat_create
+      description: Call periodically while the app is active. Users are online for
+        five minutes after their last heartbeat.
+      summary: Update online presence
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresenceResponse'
+          description: ''
+  /api/users/profile/:
+    get:
+      operationId: users_profile_retrieve
+      description: Get the logged-in user profile
+      summary: My Profile
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyProfileResponse'
+          description: ''
+  /api/users/update/:
+    put:
+      operationId: users_update_update
+      description: Update profile fields. Age is calculated from date_of_birth and
+        cannot be set directly.
+      summary: Update profile (PUT)
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileUpdateResponse'
+          description: ''
+        '400':
+          description: Invalid data
+        '401':
+          description: Authentication required
+    patch:
+      operationId: users_update_partial_update
+      description: Update profile fields. Age is calculated from date_of_birth and
+        cannot be set directly.
+      summary: Update profile (PUT)
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileUpdateResponse'
+          description: ''
+        '400':
+          description: Invalid data
+        '401':
+          description: Authentication required
+  /api/users/verification/:
+    get:
+      operationId: users_verification_retrieve
+      summary: Get identity verification status
+      tags:
+      - Users
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityVerificationRead'
+          description: ''
+  /api/users/verification/video/:
+    post:
+      operationId: users_verification_video_create
+      summary: Upload identity verification video
+      tags:
+      - Users
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IdentityVideoUpload'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IdentityVideoUpload'
+        required: true
+      security:
+      - JWTAuth: []
+      responses:
+        '200':
+          description: Video stored privately.
+        '400':
+          description: Invalid video.
+components:
+  schemas:
+    AcceptChatResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        conversation_id:
+          type: integer
+      required:
+      - conversation_id
+      - message
+    AuthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        access:
+          type: string
+        refresh:
+          type: string
+        is_new_user:
+          type: boolean
+        user:
+          $ref: '#/components/schemas/UserRead'
+      required:
+      - access
+      - is_new_user
+      - message
+      - refresh
+      - user
+    BlankEnum:
+      enum:
+      - ''
+    BlockCreate:
+      type: object
+      properties:
+        user_id:
+          type: integer
+      required:
+      - user_id
+    BlockedUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user_id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - user_id
+    ChangeEmailConfirm:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        token:
+          type: string
+          maxLength: 128
+      required:
+      - email
+      - token
+    ChangeEmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    ChangePassword:
+      type: object
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - current_password
+      - new_password
+    ChangePasswordResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    ChangePhoneConfirm:
+      type: object
+      properties:
+        phone_number:
+          type: string
+          maxLength: 11
+        code:
+          type: string
+          pattern: ^\d{6}$
+      required:
+      - code
+      - phone_number
+    ChangePhoneRequest:
+      type: object
+      properties:
+        phone_number:
+          type: string
+          maxLength: 11
+      required:
+      - phone_number
+    CityReference:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: City name
+          maxLength: 100
+        province_id:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - name
+      - province_id
+    ConversationLastMessage:
+      type: object
+      properties:
+        content:
+          type: string
+        sent_at:
+          type: string
+          format: date-time
+        is_mine:
+          type: boolean
+        message_type:
+          type: string
+        is_pinned:
+          type: boolean
+        attachment_url:
+          type: string
+          nullable: true
+      required:
+      - attachment_url
+      - content
+      - is_mine
+      - is_pinned
+      - message_type
+      - sent_at
+    ConversationList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        other_user_id:
+          type: integer
+          readOnly: true
+        other_user_name:
+          type: string
+          readOnly: true
+        other_user_picture:
+          type: string
+          nullable: true
+          readOnly: true
+        last_message:
+          allOf:
+          - $ref: '#/components/schemas/ConversationLastMessage'
+          nullable: true
+          readOnly: true
+        unread_count:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - last_message
+      - other_user_id
+      - other_user_name
+      - other_user_picture
+      - unread_count
+      - updated_at
+    ConversationListResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConversationList'
+        count:
+          type: integer
+      required:
+      - count
+      - data
+      - message
+    CreateReport:
+      type: object
+      properties:
+        reported_user_id:
+          type: integer
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        description:
+          type: string
+          maxLength: 2000
+      required:
+      - reason
+      - reported_user_id
+    DeleteConversationResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    DeleteMessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    DiscoverProfilesResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileCard'
+        page:
+          type: integer
+        total_pages:
+          type: integer
+        total_profiles:
+          type: integer
+      required:
+      - data
+      - message
+      - page
+      - total_pages
+      - total_profiles
+    EmailPassword:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - email
+      - password
+    EmailRegistration:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - email
+      - password
+    GenderEnum:
+      enum:
+      - male
+      - female
+      - other
+      type: string
+      description: |-
+        * `male` - Male
+        * `female` - Female
+        * `other` - Other
+    IdentityVerificationRead:
+      type: object
+      properties:
+        status:
+          type: string
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        is_verified:
+          type: boolean
+          readOnly: true
+      required:
+      - is_verified
+      - reason
+      - status
+      - submitted_at
+    IdentityVerificationStatusStatusEnum:
+      enum:
+      - not_submitted
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `not_submitted` - Not submitted
+        * `pending` - Pending
+        * `approved` - Approved
+        * `rejected` - Rejected
+    IdentityVideoUpload:
+      type: object
+      properties:
+        video:
+          type: string
+          format: uri
+          writeOnly: true
+      required:
+      - video
+    InterestReference:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Interest name
+          maxLength: 255
+      required:
+      - id
+      - name
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          description: Refresh token to blacklist
+      required:
+      - refresh
+    LogoutResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        content:
+          type: string
+          readOnly: true
+          title: Message content
+        sender:
+          type: integer
+          readOnly: true
+        sender_name:
+          type: string
+          readOnly: true
+          nullable: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        is_edited:
+          type: boolean
+          readOnly: true
+        edited_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        message_type:
+          allOf:
+          - $ref: '#/components/schemas/MessageTypeEnum'
+          readOnly: true
+        attachment_name:
+          type: string
+          readOnly: true
+        attachment_url:
+          type: string
+          nullable: true
+          readOnly: true
+        is_pinned:
+          type: boolean
+          readOnly: true
+      required:
+      - attachment_name
+      - attachment_url
+      - content
+      - edited_at
+      - id
+      - is_edited
+      - is_pinned
+      - message_type
+      - read_at
+      - sender
+      - sender_name
+      - sent_at
+    MessagePaginationResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    MessageTypeEnum:
+      enum:
+      - text
+      - image
+      - file
+      - voice
+      type: string
+      description: |-
+        * `text` - Text
+        * `image` - Image
+        * `file` - File
+        * `voice` - Voice
+    MyProfileResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        notification_type:
+          type: string
+          maxLength: 100
+        message:
+          type: string
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - actor_id
+      - created_at
+      - id
+      - message
+      - notification_type
+    NotificationActionResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Notification'
+      required:
+      - message
+    NotificationListResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        count:
+          type: integer
+        page:
+          type: integer
+        total_pages:
+          type: integer
+      required:
+      - count
+      - data
+      - message
+      - page
+      - total_pages
+    NotificationReadAllResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        updated_count:
+          type: integer
+      required:
+      - message
+      - updated_count
+    NullEnum:
+      enum:
+      - null
+    PasswordResetConfirm:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        token:
+          type: string
+          maxLength: 128
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - email
+      - new_password
+      - token
+    PasswordResetRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    PatchedEditMessage:
+      type: object
+      description: Accept only a replacement for the message text or attachment caption.
+      properties:
+        content:
+          type: string
+          maxLength: 1000
+    PatchedIdentityVerificationStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/IdentityVerificationStatusStatusEnum'
+        reason:
+          type: string
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        is_verified:
+          type: boolean
+    PatchedUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+          title: Email address
+        phone_number:
+          type: string
+          readOnly: true
+          nullable: true
+        phone_verified:
+          type: boolean
+          readOnly: true
+        first_name:
+          type: string
+          nullable: true
+          maxLength: 150
+        last_name:
+          type: string
+          nullable: true
+          maxLength: 150
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        profile_picture:
+          type: string
+          format: uri
+          nullable: true
+        age:
+          type: integer
+          readOnly: true
+          nullable: true
+        gender:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        city:
+          type: integer
+          readOnly: true
+        province:
+          type: integer
+          readOnly: true
+        city_id:
+          type: integer
+          nullable: true
+        province_id:
+          type: integer
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+          title: Biography
+          maxLength: 500
+        interests:
+          type: array
+          items:
+            type: integer
+        is_active:
+          type: boolean
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        is_online:
+          type: boolean
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Last seen
+    Phone:
+      type: object
+      properties:
+        phone_number:
+          type: string
+          maxLength: 11
+      required:
+      - phone_number
+    PhoneCode:
+      type: object
+      properties:
+        phone_number:
+          type: string
+          maxLength: 11
+        code:
+          type: string
+          pattern: ^\d{6}$
+      required:
+      - code
+      - phone_number
+    PollingResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        has_new:
+          type: boolean
+        server_time:
+          type: string
+      required:
+      - has_new
+      - messages
+      - server_time
+    PresenceResponse:
+      type: object
+      properties:
+        is_online:
+          type: boolean
+        last_seen_at:
+          type: string
+          format: date-time
+      required:
+      - is_online
+      - last_seen_at
+    ProfileCard:
+      type: object
+      description: |-
+        Serializer for profile cards shown in Discover.
+        Contains only public information needed for swiping.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          nullable: true
+          maxLength: 150
+        last_name:
+          type: string
+          nullable: true
+          maxLength: 150
+        age:
+          type: integer
+          readOnly: true
+          nullable: true
+        gender:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        city_name:
+          type: string
+          readOnly: true
+          nullable: true
+        province_name:
+          type: string
+          readOnly: true
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+          title: Biography
+          maxLength: 500
+        profile_picture:
+          type: string
+          format: uri
+          nullable: true
+        interests:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        is_online:
+          type: boolean
+          readOnly: true
+        is_verified:
+          type: boolean
+          title: Identity verified
+      required:
+      - age
+      - city_name
+      - id
+      - interests
+      - is_online
+      - province_name
+    ProfilePhoto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        url:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        is_primary:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - is_primary
+      - url
+    ProfilePhotoActionResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ProfilePhoto'
+      required:
+      - message
+    ProfilePhotoUpload:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uri
+          writeOnly: true
+      required:
+      - image
+    ProfileUpdateResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    ProvinceReference:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Province name
+          maxLength: 100
+      required:
+      - id
+      - name
+    ReadUnreadNotificationsResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        count:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - count
+      - data
+      - message
+    ReasonEnum:
+      enum:
+      - inappropriate_content
+      - harassment
+      - fake_profile
+      - scam
+      - spam
+      - other
+      type: string
+      description: |-
+        * `inappropriate_content` - Inappropriate Content
+        * `harassment` - Harassment
+        * `fake_profile` - Fake Profile
+        * `scam` - Scam or Fraud
+        * `spam` - Spam
+        * `other` - Other
+    ReceivedChatRequestsResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceivedRequest'
+        count:
+          type: integer
+      required:
+      - count
+      - data
+      - message
+    ReceivedRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        from_user:
+          type: integer
+          readOnly: true
+        from_user_name:
+          type: string
+          readOnly: true
+        from_user_age:
+          type: integer
+          readOnly: true
+        from_user_city:
+          type: string
+          readOnly: true
+        from_user_picture:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReceivedRequestStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - from_user
+      - from_user_age
+      - from_user_city
+      - from_user_name
+      - from_user_picture
+      - id
+      - status
+    ReceivedRequestStatusEnum:
+      enum:
+      - pending
+      - accepted
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `accepted` - Accepted
+        * `rejected` - Rejected
+    RejectChatResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    ReportCreatedResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        report_id:
+          type: integer
+      required:
+      - message
+      - report_id
+    SaveSuggestions:
+      type: object
+      properties:
+        profile_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          description: User IDs returned in the current Discover page.
+          maxItems: 20
+          minItems: 1
+      required:
+      - profile_ids
+    SaveSuggestionsResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        saved_count:
+          type: integer
+        profile_ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - message
+      - profile_ids
+      - saved_count
+    SendMessage:
+      type: object
+      properties:
+        content:
+          type: string
+          maxLength: 1000
+        message_type:
+          allOf:
+          - $ref: '#/components/schemas/MessageTypeEnum'
+          default: text
+        attachment:
+          type: string
+          format: uri
+          nullable: true
+          writeOnly: true
+    SendMessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Message'
+      required:
+      - data
+      - message
+    SessionActionResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    SwipeRequest:
+      type: object
+      properties:
+        swipee:
+          type: integer
+          description: ID of the user being swiped on
+        action:
+          type: string
+          description: '''request'' or ''reject'''
+      required:
+      - action
+      - swipee
+    SwipeResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        swipe_id:
+          type: integer
+        action:
+          type: string
+        chat_request_sent:
+          type: boolean
+      required:
+      - action
+      - chat_request_sent
+      - message
+      - swipe_id
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+          title: Email address
+        phone_number:
+          type: string
+          readOnly: true
+          nullable: true
+        phone_verified:
+          type: boolean
+          readOnly: true
+        first_name:
+          type: string
+          nullable: true
+          maxLength: 150
+        last_name:
+          type: string
+          nullable: true
+          maxLength: 150
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        profile_picture:
+          type: string
+          format: uri
+          nullable: true
+        age:
+          type: integer
+          readOnly: true
+          nullable: true
+        gender:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        city:
+          type: integer
+          readOnly: true
+        province:
+          type: integer
+          readOnly: true
+        city_id:
+          type: integer
+          nullable: true
+        province_id:
+          type: integer
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+          title: Biography
+          maxLength: 500
+        interests:
+          type: array
+          items:
+            type: integer
+        is_active:
+          type: boolean
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        is_online:
+          type: boolean
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Last seen
+      required:
+      - age
+      - city
+      - date_joined
+      - email
+      - id
+      - is_active
+      - is_online
+      - last_seen_at
+      - phone_number
+      - phone_verified
+      - province
+    UserRead:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          nullable: true
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone_number:
+          type: string
+          nullable: true
+          maxLength: 11
+        phone_verified:
+          type: boolean
+        first_name:
+          type: string
+          nullable: true
+          maxLength: 150
+        last_name:
+          type: string
+          nullable: true
+          maxLength: 150
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        profile_picture:
+          type: string
+          format: uri
+          nullable: true
+        age:
+          type: integer
+          readOnly: true
+          nullable: true
+        gender:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        city_name:
+          type: string
+          readOnly: true
+          nullable: true
+        province_name:
+          type: string
+          readOnly: true
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+          title: Biography
+          maxLength: 500
+        interests:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        is_online:
+          type: boolean
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Last seen
+        is_verified:
+          type: boolean
+          title: Identity verified
+      required:
+      - age
+      - city_name
+      - id
+      - interests
+      - is_online
+      - province_name
+    UserSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        device:
+          type: string
+          readOnly: true
+        ip_address:
+          type: string
+          readOnly: true
+          nullable: true
+        last_active:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Refresh token expires at
+        current:
+          type: boolean
+          readOnly: true
+      required:
+      - created_at
+      - current
+      - device
+      - expires_at
+      - id
+      - ip_address
+      - last_active
+    UserSessionsResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserSession'
+      required:
+      - data
+      - message
+    UserTokenRefresh:
+      type: object
+      description: Reject refresh tokens for inactive, deleted, or password-changed
+        accounts.
+      properties:
+        refresh:
+          type: string
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    UserTokenVerify:
+      type: object
+      description: Only report a token valid while its account and device session
+        remain active.
+      properties:
+        token:
+          type: string
+          writeOnly: true
+      required:
+      - token
+  securitySchemes:
+    JWTAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Enter `JWT <access_token>`.
